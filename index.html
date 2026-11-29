@@ -18,7 +18,7 @@
   <style>
     :root {
       --bg: #040406;
-      --surface: rgba(11, 12, 18, 0.8);
+      --surface: rgba(11, 12, 18, 0.82);
       --crimson: #e11d2e;
       --crimson-bright: #ff243b;
       --crimson-glow: rgba(255, 36, 59, 0.65);
@@ -51,7 +51,7 @@
       cursor: none !important;
     }
 
-    /* ================= CURSOR DE ARMA (gun.webp) + MIRA HOLOGRÁFICA ================= */
+    /* ================= CURSOR DE ARMA (gun-removebg-preview.png) ================= */
     #weapon-cursor {
       position: fixed;
       left: 0;
@@ -70,18 +70,18 @@
       position: absolute;
       left: 0;
       top: 0;
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       transform: translate(-50%, -50%);
-      transition: transform 0.15s ease;
+      transition: transform 0.14s ease;
     }
 
     .reticle-ring {
       position: absolute;
       inset: 0;
-      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
       border-radius: 50%;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
     }
 
     .reticle-dot {
@@ -98,13 +98,13 @@
 
     .reticle-cross {
       position: absolute;
-      inset: -4px;
+      inset: -5px;
     }
     .reticle-cross::before,
     .reticle-cross::after {
       content: '';
       position: absolute;
-      background: rgba(255, 36, 59, 0.85);
+      background: rgba(255, 36, 59, 0.88);
     }
     .reticle-cross::before {
       left: 50%; top: 0; bottom: 0; width: 1px; transform: translateX(-50%);
@@ -114,24 +114,24 @@
     }
 
     #weapon-cursor.locked .reticle-core {
-      transform: translate(-50%, -50%) scale(1.28) rotate(45deg);
+      transform: translate(-50%, -50%) scale(1.3) rotate(45deg);
     }
     #weapon-cursor.locked .reticle-ring {
       border-color: var(--crimson-bright);
       border-radius: 2px;
-      box-shadow: 0 0 12px var(--crimson-glow);
+      box-shadow: 0 0 14px var(--crimson-glow);
     }
 
     .weapon-gun-wrap {
       position: absolute;
-      left: 10px;
-      top: 10px;
-      width: 96px;
-      height: 68px;
-      transform-origin: 20% 25%;
-      transform: rotate(-16deg);
-      transition: transform 0.07s cubic-bezier(0.2, 0.8, 0.2, 1);
-      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.9));
+      left: 12px;
+      top: 12px;
+      width: 108px;
+      height: 76px;
+      transform-origin: 18% 24%;
+      transform: rotate(var(--gun-tilt, -14deg));
+      transition: transform 0.065s cubic-bezier(0.2, 0.8, 0.2, 1);
+      filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.92));
     }
 
     .weapon-gun-img {
@@ -140,43 +140,48 @@
       object-fit: contain;
       display: block;
       pointer-events: none;
-      filter: drop-shadow(0 0 8px rgba(255, 36, 59, 0.28));
+      filter: drop-shadow(0 0 9px rgba(255, 36, 59, 0.3));
     }
 
     #weapon-cursor.firing .weapon-gun-wrap {
-      transform: rotate(-2deg) translate(8px, 8px);
+      transform: rotate(calc(var(--gun-tilt, -14deg) + 14deg)) translate(9px, 9px);
+    }
+
+    #weapon-cursor.reloading .weapon-gun-wrap {
+      transform: rotate(35deg) translateY(10px);
+      opacity: 0.72;
     }
 
     .laser-beam {
       position: absolute;
       left: 2px;
       top: 2px;
-      width: 24px;
+      width: 26px;
       height: 1.5px;
       background: linear-gradient(90deg, var(--crimson-bright), transparent);
       transform-origin: left center;
       transform: rotate(-135deg);
-      opacity: 0.75;
-      box-shadow: 0 0 6px var(--crimson-bright);
+      opacity: 0.8;
+      box-shadow: 0 0 7px var(--crimson-bright);
     }
 
     .muzzle-flash {
       position: absolute;
-      left: -8px;
-      top: -8px;
-      width: 28px;
-      height: 28px;
+      left: -10px;
+      top: -10px;
+      width: 30px;
+      height: 30px;
       opacity: 0;
       transform: scale(0.3);
       pointer-events: none;
-      background: radial-gradient(circle, #ffffff 10%, #ffea70 35%, #ff243b 65%, transparent 75%);
+      background: radial-gradient(circle, #ffffff 12%, #ffea70 38%, #ff243b 68%, transparent 78%);
       clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
       transition: opacity 0.05s, transform 0.06s;
     }
 
     #weapon-cursor.firing .muzzle-flash {
       opacity: 1;
-      transform: scale(1.25) rotate(20deg);
+      transform: scale(1.3) rotate(22deg);
     }
 
     .shot-ring {
@@ -208,7 +213,7 @@
       position: fixed;
       inset: 0;
       z-index: 500;
-      background: radial-gradient(circle at center, #18050a 0%, #030305 72%);
+      background: radial-gradient(circle at center, #1a050b 0%, #030305 72%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -224,8 +229,8 @@
     }
 
     .boot-ring {
-      width: 158px;
-      height: 158px;
+      width: 162px;
+      height: 162px;
       border-radius: 50%;
       border: 2px solid rgba(225, 29, 46, 0.25);
       border-top: 3px solid var(--crimson-bright);
@@ -234,7 +239,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 48px rgba(255, 36, 59, 0.38), inset 0 0 25px rgba(255, 36, 59, 0.22);
+      box-shadow: 0 0 50px rgba(255, 36, 59, 0.4), inset 0 0 26px rgba(255, 36, 59, 0.24);
       margin-bottom: 28px;
       position: relative;
       overflow: hidden;
@@ -275,7 +280,7 @@
       position: relative;
       z-index: 3;
       font-family: 'Orbitron', sans-serif;
-      font-size: 1.4rem;
+      font-size: 1.42rem;
       font-weight: 900;
       letter-spacing: 2px;
       color: #fff;
@@ -321,7 +326,7 @@
       transition: width 0.09s linear;
     }
 
-    /* ================= FUNDO 3D & MOLDURA TÁTICA ================= */
+    /* ================= FUNDO 3D, RÉGUAS & MOLDURA ================= */
     #bg-canvas {
       position: fixed;
       inset: 0;
@@ -369,6 +374,26 @@
     .vf-corner.bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
     .vf-corner.br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
 
+    .side-ruler {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0.4;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+    .side-ruler.left { left: 16px; align-items: flex-start; }
+    .side-ruler.right { right: 16px; align-items: flex-end; }
+    .ruler-tick { width: 12px; height: 1px; background: rgba(255, 255, 255, 0.35); }
+    .ruler-tick.red { width: 20px; background: var(--crimson-bright); }
+
     /* ================= LAUNCHER 3D ================= */
     #launcher-shell {
       position: relative;
@@ -379,15 +404,16 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: clamp(16px, 2.5vw, 32px);
+      padding: clamp(16px, 2.5vw, 34px);
       opacity: 0;
-      transition: opacity 0.8s ease;
+      transition: opacity 0.8s ease, transform 0.06s ease-out;
     }
 
     #launcher-shell.ready { opacity: 1; }
+    #launcher-shell.shake { transform: translate(2px, -2px); }
 
     #launcher-shell.ready .hud-top { animation: slideDown 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
-    #launcher-shell.ready .art-frame { animation: cardEnter 0.85s 0.12s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    #launcher-shell.ready .art-col { animation: cardEnter 0.85s 0.12s cubic-bezier(0.16, 1, 0.3, 1) both; }
     #launcher-shell.ready .menu-panel { animation: panelEnter 0.85s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
     #launcher-shell.ready .hud-bottom { animation: slideUp 0.7s 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
@@ -405,7 +431,7 @@
     .hud-left-cluster {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -456,6 +482,32 @@
       box-shadow: 0 0 8px var(--ok);
     }
 
+    .ammo-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      background: rgba(225, 29, 46, 0.1);
+      border: 1px solid rgba(255, 36, 59, 0.35);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: #ffd5da;
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    }
+
+    .ammo-bars {
+      display: flex;
+      gap: 2px;
+      align-items: center;
+    }
+    .ammo-pip {
+      width: 3px;
+      height: 9px;
+      background: var(--crimson-bright);
+      transition: opacity 0.12s;
+    }
+    .ammo-pip.spent { opacity: 0.16; }
+
     .hud-actions {
       display: flex;
       gap: 8px;
@@ -499,14 +551,20 @@
       gap: clamp(20px, 4vw, 56px);
       transform-style: preserve-3d;
       transition: transform 0.08s ease-out;
-      max-width: 1300px;
+      max-width: 1280px;
       width: 100%;
       margin: 0 auto;
     }
 
+    .art-col {
+      transform: translateZ(38px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
     .art-frame {
       position: relative;
-      transform: translateZ(38px);
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: #000;
       padding: 9px;
@@ -521,6 +579,25 @@
       box-shadow: 0 35px 80px rgba(0, 0, 0, 0.95), 0 0 60px rgba(255, 36, 59, 0.42);
     }
 
+    .art-sub-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .micro-spec {
+      background: rgba(11, 12, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 7px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+    }
+    .micro-spec strong { color: var(--silver); font-weight: 600; }
+
     .art-live-badge {
       position: absolute;
       top: 16px;
@@ -530,7 +607,7 @@
       align-items: center;
       gap: 7px;
       padding: 4px 10px;
-      background: rgba(4, 4, 8, 0.78);
+      background: rgba(4, 4, 8, 0.8);
       border: 1px solid rgba(255, 36, 59, 0.55);
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.65rem;
@@ -861,7 +938,9 @@
     }
 
     .modal-box {
-      width: min(630px, 100%);
+      width: min(670px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
       background: #090a0f;
       border: 1px solid rgba(225, 29, 46, 0.5);
       padding: 24px;
@@ -901,52 +980,66 @@
       gap: 10px;
     }
 
-    /* PING & LOGS TERMINAL */
+    /* PING REAL TERMINAL */
     .ping-stats-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
     }
 
     .stat-box {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 10px 12px;
+      padding: 9px 10px;
     }
 
     .stat-label {
-      font-size: 0.68rem;
-      letter-spacing: 1.5px;
+      font-size: 0.64rem;
+      letter-spacing: 1.3px;
       color: var(--muted);
       font-family: 'Orbitron', sans-serif;
     }
 
     .stat-val {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 600;
       margin-top: 3px;
       color: var(--ok);
     }
 
+    .ping-sub-metrics {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: #a9b2c1;
+    }
+
     #ping-canvas {
       width: 100%;
-      height: 76px;
-      background: rgba(0, 0, 0, 0.55);
+      height: 82px;
+      background: rgba(0, 0, 0, 0.58);
       border: 1px solid rgba(255, 255, 255, 0.08);
       margin-bottom: 12px;
       display: block;
     }
 
     .ping-log-box {
-      height: 155px;
+      height: 150px;
       overflow-y: auto;
       background: #040407;
       border: 1px solid rgba(255, 255, 255, 0.09);
       padding: 10px 12px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       line-height: 1.6;
       color: #a9b2c1;
       margin-bottom: 14px;
@@ -955,6 +1048,7 @@
     .ping-log-box .log-ok { color: #34d399; }
     .ping-log-box .log-warn { color: #fbbf24; }
     .ping-log-box .log-err { color: #ff4455; }
+    .ping-log-box .log-info { color: #93c5fd; }
 
     /* CARDS DE PLATAFORMA WEBAPK */
     .platform-grid {
@@ -1033,7 +1127,7 @@
       position: fixed;
       inset: 0;
       z-index: 900;
-      background: radial-gradient(circle at center, rgba(225, 29, 46, 0.2), #000 70%);
+      background: radial-gradient(circle at center, rgba(225, 29, 46, 0.22), #000 70%);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -1092,13 +1186,14 @@
       opacity: 0;
     }
 
-    @media (max-width: 880px) {
+    @media (max-width: 920px) {
       .stage-3d { grid-template-columns: 1fr; gap: 16px; }
       .menu-grid { grid-template-columns: 1fr; }
-      .art-frame { max-height: 30vh; }
-      .ping-stats-grid { grid-template-columns: 1fr; }
+      .art-frame { max-height: 28vh; }
+      .art-sub-strip { display: none; }
+      .ping-stats-grid { grid-template-columns: repeat(2, 1fr); }
       .platform-grid { grid-template-columns: 1fr; }
-      .sys-clock { display: none; }
+      .sys-clock, .side-ruler, .ammo-pill { display: none; }
     }
 
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -1130,7 +1225,7 @@
     @keyframes slideDown { from { opacity: 0; transform: translateY(-22px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes slideUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes cardEnter { from { opacity: 0; transform: translateZ(-80px) rotateY(-10deg); } to { opacity: 1; transform: translateZ(38px) rotateY(0); } }
-    @keyframes panelEnter { from { opacity: 0; transform: translateX(36px) translateZ(65px); } to { opacity: 1; transform: translateX(0) translateZ(65px); } }
+    @keyframes panelEnter { from { opacity: 0; transform: translateX(36px) translateZ(68px); } to { opacity: 1; transform: translateX(0) translateZ(68px); } }
     @keyframes modalPop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
     @keyframes warpExpand { from { width: 0; } to { width: 100vw; } }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -1138,7 +1233,7 @@
 </head>
 <body>
 
-  <!-- CURSOR DE ARMA TÁTICA (gun.webp + fallback SVG) -->
+  <!-- CURSOR DE ARMA TÁTICA (gun-removebg-preview.png) -->
   <div id="weapon-cursor">
     <div class="reticle-core">
       <div class="reticle-ring"></div>
@@ -1147,13 +1242,13 @@
     </div>
     <div class="laser-beam"></div>
     <div class="muzzle-flash"></div>
-    <div class="weapon-gun-wrap">
+    <div class="weapon-gun-wrap" id="weapon-gun-wrap">
       <img
-        src="gun.webp"
+        src="gun-removebg-preview.png"
         alt=""
         draggable="false"
         class="weapon-gun-img"
-        onerror="this.style.display='none'; document.getElementById('weapon-gun-svg').style.display='block';"
+        id="weapon-gun-img"
       />
       <svg id="weapon-gun-svg" style="display:none; width:100%; height:100%;" viewBox="0 0 120 82" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -1193,7 +1288,7 @@
     </div>
   </div>
 
-  <!-- CENA 3D E MOLDURA -->
+  <!-- CENA 3D, RÉGUAS E MOLDURA -->
   <canvas id="bg-canvas"></canvas>
   <div class="scanlines"></div>
   <div class="vignette"></div>
@@ -1202,6 +1297,27 @@
     <div class="vf-corner tr"></div>
     <div class="vf-corner bl"></div>
     <div class="vf-corner br"></div>
+  </div>
+
+  <div class="side-ruler left">
+    <span>S-09</span>
+    <div class="ruler-tick"></div>
+    <div class="ruler-tick red"></div>
+    <div class="ruler-tick"></div>
+    <div class="ruler-tick"></div>
+    <div class="ruler-tick red"></div>
+    <div class="ruler-tick"></div>
+    <span>99.8%</span>
+  </div>
+  <div class="side-ruler right">
+    <span>RX</span>
+    <div class="ruler-tick"></div>
+    <div class="ruler-tick red"></div>
+    <div class="ruler-tick"></div>
+    <div class="ruler-tick"></div>
+    <div class="ruler-tick red"></div>
+    <div class="ruler-tick"></div>
+    <span>TX</span>
   </div>
 
   <!-- LAUNCHER 3D -->
@@ -1218,6 +1334,10 @@
           <span style="opacity:0.4">|</span>
           <span id="hud-fps-mini">60 FPS</span>
         </div>
+        <div class="ammo-pill" id="ammo-pill">
+          <span id="ammo-text">MAG 12/12</span>
+          <div class="ammo-bars" id="ammo-bars"></div>
+        </div>
       </div>
       <div class="hud-actions">
         <span class="sys-clock" id="sys-clock">00:00:00</span>
@@ -1227,49 +1347,57 @@
     </header>
 
     <section class="stage-3d" id="stage-3d">
-      <div class="art-frame" id="art-frame">
-        <div class="corner tl"></div>
-        <div class="corner bl"></div>
-        <div class="art-live-badge"><span class="pulse-dot" style="width:6px;height:6px;"></span> LIVE FEED // SECTOR-09</div>
-        <div class="art-threat-badge">THREAT: EXTREME</div>
-        <div class="art-tracker"></div>
-        <div class="art-laser"></div>
-        <div class="art-glare" id="art-glare"></div>
-        <img
-          src="logo.jpg"
-          alt=""
-          class="art-img"
-          id="cover-img"
-          onerror="this.style.display='none'; document.getElementById('art-svg-wrap').style.display='flex';"
-        />
-        <div class="art-svg-wrap" id="art-svg-wrap">
-          <svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="gBg" cx="50%" cy="44%" r="60%">
-                <stop offset="0%" stop-color="#2c070e" />
-                <stop offset="65%" stop-color="#09090d" />
-                <stop offset="100%" stop-color="#030305" />
-              </radialGradient>
-              <linearGradient id="gSilver" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ffffff" />
-                <stop offset="50%" stop-color="#b8c0cc" />
-                <stop offset="100%" stop-color="#5a616d" />
-              </linearGradient>
-              <linearGradient id="gRed" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#a30d1c" />
-                <stop offset="50%" stop-color="#ff1e38" />
-                <stop offset="100%" stop-color="#9e0b1a" />
-              </linearGradient>
-            </defs>
-            <rect width="800" height="450" fill="url(#gBg)" />
-            <circle cx="400" cy="190" r="145" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2" stroke-dasharray="14 8" />
-            <circle cx="400" cy="190" r="126" fill="none" stroke="#e11d2e" stroke-opacity="0.55" stroke-width="3" stroke-dasharray="80 20 12 20" />
-            <path d="M185 95 L196 168 L268 179 L196 190 L185 263 L174 190 L102 179 L174 168 Z" fill="url(#gSilver)" opacity="0.92" />
-            <text x="400" y="295" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="64" letter-spacing="8" fill="url(#gSilver)">MEMETIC:</text>
-            <text x="405" y="344" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="40" font-style="italic" letter-spacing="7" fill="url(#gRed)">DEAD SECTOR</text>
-          </svg>
+      <div class="art-col">
+        <div class="art-frame" id="art-frame">
+          <div class="corner tl"></div>
+          <div class="corner bl"></div>
+          <div class="art-live-badge"><span class="pulse-dot" style="width:6px;height:6px;"></span> LIVE FEED // SECTOR-09</div>
+          <div class="art-threat-badge">THREAT: EXTREME</div>
+          <div class="art-tracker"></div>
+          <div class="art-laser"></div>
+          <div class="art-glare" id="art-glare"></div>
+          <img
+            src="logo.jpg"
+            alt=""
+            class="art-img"
+            id="cover-img"
+            onerror="this.style.display='none'; document.getElementById('art-svg-wrap').style.display='flex';"
+          />
+          <div class="art-svg-wrap" id="art-svg-wrap">
+            <svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="gBg" cx="50%" cy="44%" r="60%">
+                  <stop offset="0%" stop-color="#2c070e" />
+                  <stop offset="65%" stop-color="#09090d" />
+                  <stop offset="100%" stop-color="#030305" />
+                </radialGradient>
+                <linearGradient id="gSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="50%" stop-color="#b8c0cc" />
+                  <stop offset="100%" stop-color="#5a616d" />
+                </linearGradient>
+                <linearGradient id="gRed" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#a30d1c" />
+                  <stop offset="50%" stop-color="#ff1e38" />
+                  <stop offset="100%" stop-color="#9e0b1a" />
+                </linearGradient>
+              </defs>
+              <rect width="800" height="450" fill="url(#gBg)" />
+              <circle cx="400" cy="190" r="145" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2" stroke-dasharray="14 8" />
+              <circle cx="400" cy="190" r="126" fill="none" stroke="#e11d2e" stroke-opacity="0.55" stroke-width="3" stroke-dasharray="80 20 12 20" />
+              <path d="M185 95 L196 168 L268 179 L196 190 L185 263 L174 190 L102 179 L174 168 Z" fill="url(#gSilver)" opacity="0.92" />
+              <text x="400" y="295" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="64" letter-spacing="8" fill="url(#gSilver)">MEMETIC:</text>
+              <text x="405" y="344" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="40" font-style="italic" letter-spacing="7" fill="url(#gRed)">DEAD SECTOR</text>
+            </svg>
+          </div>
+          <canvas id="wave-canvas"></canvas>
         </div>
-        <canvas id="wave-canvas"></canvas>
+
+        <div class="art-sub-strip">
+          <div class="micro-spec"><span>RENDER</span><strong>WEBGL 3D</strong></div>
+          <div class="micro-spec"><span>REDE</span><strong id="spec-net">ONLINE</strong></div>
+          <div class="micro-spec"><span>JITTER</span><strong id="spec-jitter">-- ms</strong></div>
+        </div>
       </div>
 
       <div class="menu-panel">
@@ -1282,7 +1410,7 @@
 
         <div class="deploy-subbar">
           <span>NEURAL LINK: 99.8%</span>
-          <span>BUILD v2.5.4</span>
+          <span>BUILD v2.6.0</span>
         </div>
 
         <button class="btn-play" id="btn-play">
@@ -1293,7 +1421,7 @@
         <div class="menu-grid">
           <button class="nav-card" data-modal="modal-status">
             <span>01 // TELEMETRIA</span>
-            PING &amp; LOGS
+            PING REAL &amp; LOGS
           </button>
           <button class="nav-card" data-modal="modal-config">
             <span>02 // ENGINE</span>
@@ -1309,16 +1437,16 @@
 
     <footer class="hud-bottom">
       <span>PROTOCOLO NEURAL: SINCRONIZADO</span>
-      <span class="hud-bottom-coords" id="hud-coords">AIM: 0000 // 0000</span>
+      <span class="hud-bottom-coords" id="hud-coords">AIM: 0000 // 0000 • TECLA [R] RECARREGA</span>
       <span>EXIBIÇÃO: TELA CHEIA NATIVA</span>
     </footer>
   </main>
 
-  <!-- MODAL PING & LOGS -->
+  <!-- MODAL PING REAL & LOGS -->
   <div class="modal-backdrop" id="modal-status">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>TELEMETRIA // PING &amp; LOGS</h3>
+        <h3>TELEMETRIA // PING REAL &amp; LOGS</h3>
         <button class="mini-btn close-modal">FECHAR</button>
       </div>
       <div class="modal-body">
@@ -1328,8 +1456,12 @@
             <div class="stat-val" id="stat-server">ONLINE</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">PING ATUAL</div>
+            <div class="stat-label">PING REAL</div>
             <div class="stat-val" id="stat-ping">-- ms</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">JITTER</div>
+            <div class="stat-val" id="stat-jitter" style="color:#93c5fd">-- ms</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">ESTABILIDADE</div>
@@ -1337,13 +1469,19 @@
           </div>
         </div>
 
-        <canvas id="ping-canvas" width="560" height="76"></canvas>
+        <div class="ping-sub-metrics">
+          <span id="metric-minmax">MÍN: -- | MÉD: -- | MÁX: --</span>
+          <span id="metric-host">CDN HOST: -- ms</span>
+          <span id="metric-net">REDE: DETECTANDO</span>
+        </div>
+
+        <canvas id="ping-canvas" width="600" height="82"></canvas>
 
         <div class="ping-log-box" id="ping-log-box"></div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-          <span style="font-size:0.78rem; color:var(--muted);">NÓ ATIVO: GATEWAY-09 // BR</span>
-          <button class="mini-btn" id="btn-ping-now">TESTAR PING AGORA</button>
+          <span style="font-size:0.78rem; color:var(--muted);">SONDA: HTTP-RTT REAL (NO-CACHE)</span>
+          <button class="mini-btn" id="btn-ping-now">MEDIR PING AGORA</button>
         </div>
       </div>
     </div>
@@ -1364,6 +1502,14 @@
         <div class="opt-row">
           <span>ÁUDIO E SOM DE DISPARO</span>
           <button class="mini-btn" id="toggle-sfx">ATIVADO</button>
+        </div>
+        <div class="opt-row">
+          <span>ARMA NO CURSOR (PC)</span>
+          <button class="mini-btn" id="toggle-weapon">ATIVADO</button>
+        </div>
+        <div class="opt-row">
+          <span>IMPACTO DE DISPARO (SHAKE)</span>
+          <button class="mini-btn" id="toggle-shake">ATIVADO</button>
         </div>
         <div class="opt-row">
           <span>IMAGEM DE CAPA</span>
@@ -1440,10 +1586,65 @@
     (() => {
       const _dest = atob('aHR0cHM6Ly9tZW1ldGljLWRlYWQtc2VjdG9yLmFpLnN0dWRpby8=');
 
-      // ================= CURSOR DE ARMA + TIRO & FAÍSCAS =================
+      // ================= ARMA: gun-removebg-preview.png COM FALLBACK =================
+      const gunImg = document.getElementById('weapon-gun-img');
+      const gunSvg = document.getElementById('weapon-gun-svg');
+      gunImg.addEventListener('error', () => {
+        if (gunImg.dataset.step !== '1') {
+          gunImg.dataset.step = '1';
+          gunImg.src = 'gun.webp';
+        } else {
+          gunImg.style.display = 'none';
+          gunSvg.style.display = 'block';
+        }
+      });
+
+      // ================= CURSOR DE ARMA, MUNIÇÃO & DISPARO =================
       const weaponCursor = document.getElementById('weapon-cursor');
+      const weaponGunWrap = document.getElementById('weapon-gun-wrap');
       const hudCoords = document.getElementById('hud-coords');
+      const launcherShell = document.getElementById('launcher-shell');
+      const ammoText = document.getElementById('ammo-text');
+      const ammoBars = document.getElementById('ammo-bars');
+
+      let weaponEnabled = true;
+      let shakeEnabled = true;
       let gameActive = false;
+      let lastMouseX = 0;
+
+      const MAX_AMMO = 12;
+      let ammo = MAX_AMMO;
+      let isReloading = false;
+
+      function renderAmmo() {
+        ammoBars.innerHTML = '';
+        for (let i = 0; i < MAX_AMMO; i++) {
+          const pip = document.createElement('div');
+          pip.className = 'ammo-pip' + (i >= ammo ? ' spent' : '');
+          ammoBars.appendChild(pip);
+        }
+        ammoText.textContent = isReloading ? 'RELOAD...' : `MAG ${String(ammo).padStart(2, '0')}/${MAX_AMMO}`;
+      }
+      renderAmmo();
+
+      function triggerReload() {
+        if (isReloading || ammo === MAX_AMMO) return;
+        isReloading = true;
+        weaponCursor.classList.add('reloading');
+        renderAmmo();
+        playTone(460, 0.12, 'square', 0.05);
+        setTimeout(() => {
+          ammo = MAX_AMMO;
+          isReloading = false;
+          weaponCursor.classList.remove('reloading');
+          renderAmmo();
+          playTone(880, 0.08, 'triangle', 0.05);
+        }, 550);
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (!gameActive && (e.key === 'r' || e.key === 'R')) triggerReload();
+      });
 
       function spawnShotEffects(x, y) {
         const ring = document.createElement('div');
@@ -1453,11 +1654,11 @@
         document.body.appendChild(ring);
         setTimeout(() => ring.remove(), 430);
 
-        for (let i = 0; i < 7; i++) {
+        for (let i = 0; i < 8; i++) {
           const spark = document.createElement('div');
           spark.className = 'shot-spark';
           const angle = Math.random() * Math.PI * 2;
-          const dist = 16 + Math.random() * 28;
+          const dist = 16 + Math.random() * 32;
           spark.style.left = x + 'px';
           spark.style.top = y + 'px';
           spark.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
@@ -1469,12 +1670,17 @@
 
       window.addEventListener('pointermove', (e) => {
         if (gameActive) return;
-        if (e.pointerType === 'mouse') {
+        if (e.pointerType === 'mouse' && weaponEnabled) {
           document.body.classList.add('weapon-cursor-active');
           weaponCursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+
+          const vx = Math.max(-12, Math.min(12, (e.clientX - lastMouseX) * 0.45));
+          lastMouseX = e.clientX;
+          weaponGunWrap.style.setProperty('--gun-tilt', `${-14 + vx}deg`);
+
           const cx = String(Math.round(e.clientX)).padStart(4, '0');
           const cy = String(Math.round(e.clientY)).padStart(4, '0');
-          hudCoords.textContent = `AIM: ${cx} // ${cy}`;
+          hudCoords.textContent = `AIM: ${cx} // ${cy} • TECLA [R] RECARREGA`;
 
           const isTarget = !!e.target.closest('button, .telemetry-pill, .nav-card');
           weaponCursor.classList.toggle('locked', isTarget);
@@ -1484,10 +1690,22 @@
       });
 
       window.addEventListener('pointerdown', (e) => {
-        if (gameActive || e.pointerType !== 'mouse') return;
+        if (gameActive || e.pointerType !== 'mouse' || !weaponEnabled) return;
         weaponCursor.classList.add('firing');
         spawnShotEffects(e.clientX, e.clientY);
         playGunshot();
+
+        if (shakeEnabled) {
+          launcherShell.classList.add('shake');
+          setTimeout(() => launcherShell.classList.remove('shake'), 55);
+        }
+
+        if (!isReloading) {
+          ammo = Math.max(0, ammo - 1);
+          renderAmmo();
+          if (ammo === 0) triggerReload();
+        }
+
         setTimeout(() => weaponCursor.classList.remove('firing'), 110);
       });
 
@@ -1603,7 +1821,7 @@
         reader.readAsDataURL(file);
       };
 
-      // ================= ÁUDIO PROCEDURAL (UI + DISPARO) =================
+      // ================= ÁUDIO PROCEDURAL =================
       let audioEnabled = true;
       let effects3D = true;
       let audioCtx = null;
@@ -1640,8 +1858,8 @@
           const osc = audioCtx.createOscillator();
           const g = audioCtx.createGain();
           osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(190, t);
-          osc.frequency.exponentialRampToValueAtTime(42, t + 0.09);
+          osc.frequency.setValueAtTime(195, t);
+          osc.frequency.exponentialRampToValueAtTime(40, t + 0.09);
           g.gain.setValueAtTime(0.085, t);
           g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
           osc.connect(g);
@@ -1664,7 +1882,7 @@
         } catch (_) {}
       }
 
-      // ================= EFEITO SCRAMBLE E RELÓGIO =================
+      // ================= SCRAMBLE E RELÓGIO =================
       function scrambleText(el, finalText) {
         const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#$%';
         let frame = 0;
@@ -1695,14 +1913,13 @@
       const bootPct = document.getElementById('boot-pct');
       const bootFill = document.getElementById('boot-fill');
       const bootLog = document.getElementById('boot-log');
-      const launcherShell = document.getElementById('launcher-shell');
       const sectorScramble = document.getElementById('sector-scramble');
 
       const logs = [
         'INICIALIZANDO NÚCLEO NEURAL...',
-        'CALIBRANDO ARMAMENTO TÁTICO...',
+        'EQUIPANDO ARMAMENTO TÁTICO...',
         'CARREGANDO SHADERS 3D...',
-        'TESTANDO LATÊNCIA GATEWAY-09...',
+        'CALIBRANDO PING REAL (HTTP-RTT)...',
         'SISTEMA PRONTO.'
       ];
 
@@ -1768,6 +1985,13 @@
         ring4.rotation.x = Math.PI / 3;
         hudGroup.add(ring4);
 
+        // Escudo hexagonal wireframe giratório extra
+        const hexShield = new THREE.Mesh(
+          new THREE.RingGeometry(7.2, 7.32, 6),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.12 })
+        );
+        hudGroup.add(hexShield);
+
         const satellites = [];
         const satGeo = new THREE.SphereGeometry(0.11, 8, 8);
         for (let i = 0; i < 4; i++) {
@@ -1779,7 +2003,7 @@
 
         const shards = [];
         const shardGeo = new THREE.OctahedronGeometry(0.28, 0);
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < 22; i++) {
           const mat = new THREE.MeshBasicMaterial({
             color: i % 3 === 0 ? 0xffffff : 0xff243b,
             wireframe: true,
@@ -1844,6 +2068,7 @@
           ring3.rotation.z += 0.002;
           ring4.rotation.z -= 0.0042;
           ring4.rotation.y = Math.cos(t * 0.00045) * 0.42;
+          hexShield.rotation.z += 0.0012;
 
           satellites.forEach((s) => {
             s.userData.angle += 0.012;
@@ -1940,19 +2165,47 @@
       }
       requestAnimationFrame(trackFps);
 
-      // ================= TELEMETRIA DE PING & LOGS EM TEMPO REAL =================
+      // ================= TELEMETRIA DE PING REAL (MULTI-SONDA + JITTER) =================
       const pingHistory = [];
       let totalPings = 0;
       let failedPings = 0;
+      let handshakeDone = false;
 
       const hudPingMini = document.getElementById('hud-ping-mini');
       const hudPingDot = document.getElementById('hud-ping-dot');
       const statServer = document.getElementById('stat-server');
       const statPing = document.getElementById('stat-ping');
+      const statJitter = document.getElementById('stat-jitter');
       const statLoss = document.getElementById('stat-loss');
+      const metricMinMax = document.getElementById('metric-minmax');
+      const metricHost = document.getElementById('metric-host');
+      const metricNet = document.getElementById('metric-net');
+      const specNet = document.getElementById('spec-net');
+      const specJitter = document.getElementById('spec-jitter');
       const pingLogBox = document.getElementById('ping-log-box');
       const pingCanvas = document.getElementById('ping-canvas');
       const pCtx = pingCanvas.getContext('2d');
+
+      function updateNetworkInfo() {
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (!navigator.onLine) {
+          metricNet.textContent = 'REDE: OFFLINE';
+          specNet.textContent = 'OFFLINE';
+          return;
+        }
+        if (conn) {
+          const type = (conn.effectiveType || 'WIFI').toUpperCase();
+          const dl = conn.downlink ? `${conn.downlink} Mbps` : '';
+          metricNet.textContent = `REDE: ${type} ${dl}`.trim();
+          specNet.textContent = type;
+        } else {
+          metricNet.textContent = 'REDE: CONECTADA';
+          specNet.textContent = 'ONLINE';
+        }
+      }
+      updateNetworkInfo();
+      window.addEventListener('online', updateNetworkInfo);
+      window.addEventListener('offline', updateNetworkInfo);
 
       function appendPingLog(msg, cls = 'log-ok') {
         const ts = new Date().toTimeString().split(' ')[0];
@@ -1960,7 +2213,7 @@
         line.className = cls;
         line.textContent = `[${ts}] ${msg}`;
         pingLogBox.appendChild(line);
-        if (pingLogBox.children.length > 45) pingLogBox.removeChild(pingLogBox.firstChild);
+        if (pingLogBox.children.length > 50) pingLogBox.removeChild(pingLogBox.firstChild);
         pingLogBox.scrollTop = pingLogBox.scrollHeight;
       }
 
@@ -1969,9 +2222,10 @@
         const h = pingCanvas.height;
         pCtx.clearRect(0, 0, w, h);
 
+        // Guias horizontais
         pCtx.strokeStyle = 'rgba(255,255,255,0.06)';
         pCtx.lineWidth = 1;
-        for (let y = 18; y < h; y += 20) {
+        for (let y = 20; y < h; y += 20) {
           pCtx.beginPath();
           pCtx.moveTo(0, y);
           pCtx.lineTo(w, y);
@@ -1982,6 +2236,21 @@
 
         const maxMs = Math.max(120, ...pingHistory);
         const stepX = w / 23;
+
+        // Linha limite 100ms
+        const y100 = h - Math.min(h - 8, (100 / maxMs) * (h - 14)) - 4;
+        pCtx.setLineDash([4, 4]);
+        pCtx.strokeStyle = 'rgba(52, 211, 153, 0.25)';
+        pCtx.beginPath();
+        pCtx.moveTo(0, y100);
+        pCtx.lineTo(w, y100);
+        pCtx.stroke();
+        pCtx.setLineDash([]);
+
+        // Área preenchida sob a curva
+        const grad = pCtx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, 'rgba(255, 36, 59, 0.35)');
+        grad.addColorStop(1, 'rgba(255, 36, 59, 0.0)');
 
         pCtx.beginPath();
         pingHistory.forEach((val, idx) => {
@@ -1994,30 +2263,71 @@
         pCtx.lineWidth = 2;
         pCtx.stroke();
 
+        pCtx.lineTo((pingHistory.length - 1) * stepX, h);
+        pCtx.lineTo(0, h);
+        pCtx.closePath();
+        pCtx.fillStyle = grad;
+        pCtx.fill();
+
+        // Pontos
         pingHistory.forEach((val, idx) => {
           const x = idx * stepX;
           const y = h - Math.min(h - 8, (val / maxMs) * (h - 14)) - 4;
-          pCtx.fillStyle = val < 90 ? '#34d399' : val < 200 ? '#fbbf24' : '#ff243b';
+          pCtx.fillStyle = val < 100 ? '#34d399' : val < 220 ? '#fbbf24' : '#ff243b';
           pCtx.beginPath();
-          pCtx.arc(x, y, 2.6, 0, Math.PI * 2);
+          pCtx.arc(x, y, 2.7, 0, Math.PI * 2);
           pCtx.fill();
         });
       }
 
-      async function measurePing() {
-        totalPings++;
+      async function probeRtt(targetBase) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 3500);
-        const start = performance.now();
+        const sep = targetBase.includes('?') ? '&' : '?';
+        const probeUrl = `${targetBase}${sep}_rtt=${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const t0 = performance.now();
+        await fetch(probeUrl, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
+        clearTimeout(timer);
+        return Math.max(1, Math.round(performance.now() - t0));
+      }
+
+      async function measureRealPing() {
+        updateNetworkInfo();
+        totalPings++;
 
         try {
-          await fetch(_dest, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
-          clearTimeout(timer);
-          const ms = Math.max(8, Math.round(performance.now() - start));
-          pingHistory.push(ms);
-          if (pingHistory.length > 24) pingHistory.shift();
+          const ms = await probeRtt(_dest);
 
-          const color = ms < 100 ? 'var(--ok)' : ms < 220 ? 'var(--warn)' : 'var(--crimson-bright)';
+          // Sonda paralela do host local (quando rodando em HTTP/HTTPS)
+          if (location.protocol.startsWith('http')) {
+            probeRtt(location.href.split('#')[0]).then((hostMs) => {
+              metricHost.textContent = `CDN HOST: ${hostMs} ms`;
+            }).catch(() => {});
+          } else {
+            metricHost.textContent = 'CDN HOST: LOCAL';
+          }
+
+          if (!handshakeDone) {
+            handshakeDone = true;
+            appendPingLog(`TCP/TLS HANDSHAKE GATEWAY-09 -> ${ms}ms [CONEXÃO ESTABELECIDA]`, 'log-info');
+          } else {
+            pingHistory.push(ms);
+            if (pingHistory.length > 24) pingHistory.shift();
+          }
+
+          const samples = pingHistory.length ? pingHistory : [ms];
+          const minMs = Math.min(...samples);
+          const maxMs = Math.max(...samples);
+          const avgMs = Math.round(samples.reduce((a, b) => a + b, 0) / samples.length);
+
+          let jitter = 0;
+          if (samples.length > 1) {
+            let diffs = 0;
+            for (let i = 1; i < samples.length; i++) diffs += Math.abs(samples[i] - samples[i - 1]);
+            jitter = Math.round(diffs / (samples.length - 1));
+          }
+
+          const color = ms < 110 ? 'var(--ok)' : ms < 230 ? 'var(--warn)' : 'var(--crimson-bright)';
           hudPingMini.textContent = `PING: ${ms} ms`;
           hudPingDot.style.background = color;
           hudPingDot.style.boxShadow = `0 0 8px ${color}`;
@@ -2026,35 +2336,40 @@
           statServer.style.color = 'var(--ok)';
           statPing.textContent = `${ms} ms`;
           statPing.style.color = color;
+          statJitter.textContent = `${jitter} ms`;
+          specJitter.textContent = `${jitter} ms`;
+          metricMinMax.textContent = `MÍN: ${minMs}ms | MÉD: ${avgMs}ms | MÁX: ${maxMs}ms`;
 
           const stability = (((totalPings - failedPings) / totalPings) * 100).toFixed(1);
           statLoss.textContent = `${stability}%`;
 
-          const statusTag = ms < 100 ? 'ESTÁVEL' : 'LATÊNCIA ALTA';
-          appendPingLog(`PING GATEWAY-09 -> ${ms}ms [TTL=64] [${statusTag}]`, ms < 100 ? 'log-ok' : 'log-warn');
-          renderPingGraph();
+          if (pingHistory.length > 0) {
+            const tag = ms < 110 ? 'ESTÁVEL' : ms < 230 ? 'MODERADO' : 'ALTO';
+            appendPingLog(`HTTP-RTT GATEWAY-09 -> ${ms}ms (JITTER ${jitter}ms) [${tag}]`, ms < 110 ? 'log-ok' : 'log-warn');
+            renderPingGraph();
+          }
         } catch (_) {
-          clearTimeout(timer);
           failedPings++;
           hudPingMini.textContent = 'PING: TIMEOUT';
           hudPingDot.style.background = 'var(--crimson-bright)';
-          statServer.textContent = 'INSTÁVEL';
+          statServer.textContent = 'SEM SINAL';
           statServer.style.color = 'var(--crimson-bright)';
           statPing.textContent = 'TIMEOUT';
           statPing.style.color = 'var(--crimson-bright)';
           const stability = (((totalPings - failedPings) / totalPings) * 100).toFixed(1);
           statLoss.textContent = `${stability}%`;
-          appendPingLog('PING GATEWAY-09 -> SEM RESPOSTA [RETRY]', 'log-err');
+          appendPingLog('HTTP-RTT GATEWAY-09 -> FALHA / TIMEOUT [RETRY]', 'log-err');
         }
       }
 
-      appendPingLog('TELEMETRIA INICIADA // NÓ GATEWAY-09', 'log-ok');
-      measurePing();
-      setInterval(measurePing, 2600);
+      appendPingLog('INICIANDO SONDAGEM REAL HTTP-RTT // NO-CACHE', 'log-info');
+      measureRealPing();
+      setTimeout(measureRealPing, 900);
+      setInterval(measureRealPing, 2500);
 
       document.getElementById('btn-ping-now').onclick = () => {
-        playTone(620, 0.08, 'sine', 0.06);
-        measurePing();
+        playTone(640, 0.08, 'sine', 0.06);
+        measureRealPing();
       };
 
       // ================= SONS E EVENTOS DE UI =================
@@ -2079,6 +2394,19 @@
         effects3D = !effects3D;
         toggle3D.textContent = effects3D ? 'ATIVADO' : 'PAUSADO';
         if (!effects3D) stage3D.style.transform = 'none';
+      };
+
+      const toggleWeapon = document.getElementById('toggle-weapon');
+      toggleWeapon.onclick = () => {
+        weaponEnabled = !weaponEnabled;
+        toggleWeapon.textContent = weaponEnabled ? 'ATIVADO' : 'DESATIVADO';
+        if (!weaponEnabled) document.body.classList.remove('weapon-cursor-active');
+      };
+
+      const toggleShake = document.getElementById('toggle-shake');
+      toggleShake.onclick = () => {
+        shakeEnabled = !shakeEnabled;
+        toggleShake.textContent = shakeEnabled ? 'ATIVADO' : 'DESATIVADO';
       };
 
       function requestFull() {
