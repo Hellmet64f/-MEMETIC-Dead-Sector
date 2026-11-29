@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#040406" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dead Sector" />
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+  <title>MEMETIC // DEAD SECTOR</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #040406;
+      --surface: rgba(11, 12, 18, 0.78);
+      --crimson: #e11d2e;
+      --crimson-bright: #ff243b;
+      --crimson-glow: rgba(255, 36, 59, 0.6);
+      --silver: #e6e9ef;
+      --muted: #7f8897;
+      --border: rgba(255, 255, 255, 0.13);
+      --ok: #34d399;
+      --warn: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--silver);
+      font-family: 'Rajdhani', sans-serif;
+    }
+
+    /* ================= TELA DE CARREGAMENTO ================= */
+    #boot-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: radial-gradient(circle at center, #18050a 0%, #030305 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #boot-screen.hidden {
+      opacity: 0;
+      transform: scale(1.1);
+      pointer-events: none;
+    }
+
+    .boot-ring {
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      border: 2px solid rgba(225, 29, 46, 0.25);
+      border-top: 3px solid var(--crimson-bright);
+      border-right: 2px solid var(--silver);
+      animation: spin 1.15s linear infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 45px rgba(255, 36, 59, 0.35), inset 0 0 25px rgba(255, 36, 59, 0.2);
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .boot-ring::after {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, 0.3);
+      animation: spinReverse 2.5s linear infinite;
+      z-index: 2;
+    }
+
+    .boot-ring-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinReverse 1.15s linear infinite;
+    }
+
+    .boot-logo-preview {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.4;
+      filter: contrast(1.15);
+    }
+
+    .boot-percent {
+      position: relative;
+      z-index: 3;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fff;
+      text-shadow: 0 0 10px #000, 0 0 18px var(--crimson-bright);
+    }
+
+    .boot-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.2rem, 3vw, 2rem);
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      text-shadow: 0 0 20px var(--crimson-glow);
+      text-align: center;
+    }
+
+    .boot-title span { color: var(--crimson-bright); }
+
+    .boot-log {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      height: 22px;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .boot-bar-wrap {
+      width: min(440px, 88vw);
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      clip-path: polygon(0 0, 100% 0, 98% 100%, 2% 100%);
+    }
+
+    .boot-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #6e0a14, var(--crimson-bright), #ffffff);
+      box-shadow: 0 0 18px var(--crimson-bright);
+      transition: width 0.09s linear;
+    }
+
+    /* ================= FUNDO 3D & OVERLAYS ================= */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: block;
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(0, 0, 0, 0.22) 3px
+      );
+      opacity: 0.5;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 38%, rgba(0, 0, 0, 0.92) 100%);
+    }
+
+    /* ================= LAUNCHER 3D ================= */
+    #launcher-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      perspective: 1500px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(14px, 2.4vw, 30px);
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    #launcher-shell.ready { opacity: 1; }
+
+    /* Animações de entrada em cascata */
+    #launcher-shell.ready .hud-top { animation: slideDown 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    #launcher-shell.ready .art-frame { animation: cardEnter 0.85s 0.12s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    #launcher-shell.ready .menu-panel { animation: panelEnter 0.85s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    #launcher-shell.ready .hud-bottom { animation: slideUp 0.7s 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      padding-bottom: 12px;
+      backdrop-filter: blur(8px);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-left-cluster {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hud-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 2.2px;
+      color: var(--silver);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--crimson-bright);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--crimson-bright);
+      animation: pulse 1.3s infinite;
+      flex-shrink: 0;
+    }
+
+    .telemetry-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--silver);
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .telemetry-pill:hover {
+      border-color: var(--crimson-bright);
+      background: rgba(225, 29, 46, 0.14);
+    }
+
+    .ping-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border);
+      color: var(--silver);
+      padding: 7px 14px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      transition: all 0.22s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--crimson-bright);
+      background: rgba(225, 29, 46, 0.2);
+      box-shadow: 0 0 18px rgba(255, 36, 59, 0.35);
+      transform: translateY(-1px);
+    }
+
+    /* ================= PALCO 3D CENTRAL ================= */
+    .stage-3d {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      align-items: center;
+      gap: clamp(20px, 4vw, 56px);
+      transform-style: preserve-3d;
+      transition: transform 0.08s ease-out;
+      max-width: 1300px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* CARD DA ARTE COM REFLEXO 3D, SCANNER E ONDAS */
+    .art-frame {
+      position: relative;
+      transform: translateZ(38px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #000;
+      padding: 9px;
+      clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px));
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.92), 0 0 42px rgba(225, 29, 46, 0.22);
+      overflow: hidden;
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .art-frame:hover {
+      border-color: rgba(255, 36, 59, 0.6);
+      box-shadow: 0 35px 80px rgba(0, 0, 0, 0.95), 0 0 55px rgba(255, 36, 59, 0.38);
+    }
+
+    /* Scanner laser vertical */
+    .art-laser {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--crimson-bright), #fff, var(--crimson-bright), transparent);
+      box-shadow: 0 0 18px var(--crimson-bright);
+      opacity: 0.65;
+      z-index: 4;
+      pointer-events: none;
+      animation: laserScan 4.5s ease-in-out infinite;
+    }
+
+    /* Reflexo especular que segue o mouse */
+    .art-glare {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.13), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .art-frame:hover .art-glare { opacity: 1; }
+
+    /* Cantoneiras HUD */
+    .corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: var(--crimson-bright);
+      border-style: solid;
+      z-index: 6;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+    .corner.tl { top: 4px; left: 4px; border-width: 2px 0 0 2px; }
+    .corner.bl { bottom: 4px; left: 4px; border-width: 0 0 2px 2px; }
+    .art-frame:hover .corner { width: 26px; height: 26px; filter: drop-shadow(0 0 8px var(--crimson-bright)); }
+
+    .art-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.06) saturate(1.08);
+      transition: transform 0.5s ease;
+    }
+
+    .art-frame:hover .art-img {
+      transform: scale(1.025);
+    }
+
+    .art-svg-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 42%, #1d060b 0%, #050507 72%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .art-svg-wrap svg { width: 100%; height: 100%; display: block; }
+
+    #wave-canvas {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      right: 12px;
+      width: calc(100% - 24px);
+      height: 26px;
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    /* ================= PAINEL DE MENU 3D ================= */
+    .menu-panel {
+      transform: translateZ(65px);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .sector-tag {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 4px;
+      color: var(--crimson-bright);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sector-tag::before {
+      content: '';
+      width: 30px;
+      height: 2px;
+      background: var(--crimson-bright);
+      box-shadow: 0 0 10px var(--crimson-bright);
+    }
+
+    .main-heading {
+      position: relative;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2rem, 4.2vw, 3.5rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.95);
+    }
+
+    .glitch-text {
+      display: inline-block;
+      position: relative;
+      animation: ambientGlitch 6s infinite;
+    }
+
+    .main-heading .red {
+      display: block;
+      color: var(--crimson-bright);
+      font-size: 0.62em;
+      letter-spacing: 6px;
+      margin-top: 6px;
+      text-shadow: 0 0 26px var(--crimson-glow);
+      animation: crimsonPulse 3s ease-in-out infinite;
+    }
+
+    .jp-sub {
+      font-size: 0.88rem;
+      letter-spacing: 4px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    /* BOTÃO JOGAR TURBINADO */
+    .btn-play {
+      position: relative;
+      border: 1px solid rgba(255, 110, 125, 0.45);
+      cursor: pointer;
+      padding: 20px 30px;
+      background: linear-gradient(95deg, #8b0916 0%, var(--crimson) 55%, #ff2e44 100%);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.28rem;
+      font-weight: 900;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+      box-shadow: 0 0 36px rgba(225, 29, 46, 0.52);
+      transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-play::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+      animation: btnGlowSweep 3s linear infinite;
+    }
+
+    .btn-play::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      transform: skewX(-25deg);
+      transition: left 0.5s ease;
+    }
+
+    .btn-play:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 0 58px rgba(255, 36, 59, 0.9);
+    }
+
+    .btn-play:hover::after { left: 130%; }
+
+    .chevrons {
+      display: flex;
+      gap: 2px;
+      font-size: 1rem;
+    }
+    .chevrons i {
+      font-style: normal;
+      animation: chevronPulse 1.2s infinite;
+    }
+    .chevrons i:nth-child(2) { animation-delay: 0.2s; }
+    .chevrons i:nth-child(3) { animation-delay: 0.4s; }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .nav-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 14px 12px;
+      color: var(--silver);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 1.3px;
+      cursor: pointer;
+      text-align: left;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+      transition: all 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    .nav-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: var(--crimson-bright);
+      transition: width 0.28s ease;
+    }
+
+    .nav-card span {
+      display: block;
+      color: var(--crimson-bright);
+      font-size: 0.62rem;
+      margin-bottom: 5px;
+    }
+
+    .nav-card:hover {
+      border-color: var(--crimson-bright);
+      transform: translateY(-4px);
+      background: rgba(225, 29, 46, 0.16);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+    }
+
+    .nav-card:hover::after { width: 100%; }
+
+    .hud-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      color: var(--muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 10px;
+    }
+
+    /* ================= MODAIS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(3, 3, 6, 0.84);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .modal-box {
+      width: min(620px, 100%);
+      background: #090a0f;
+      border: 1px solid rgba(225, 29, 46, 0.5);
+      padding: 24px;
+      clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.95), 0 0 30px rgba(225, 29, 46, 0.15);
+      animation: modalPop 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-head h3 {
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 2px;
+      color: var(--crimson-bright);
+      font-size: 1rem;
+    }
+
+    .modal-body {
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: #c7cdd6;
+    }
+
+    .opt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 10px;
+    }
+
+    /* PING & LOGS TERMINAL */
+    .ping-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .stat-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 3px;
+      color: var(--ok);
+    }
+
+    #ping-canvas {
+      width: 100%;
+      height: 76px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .ping-log-box {
+      height: 155px;
+      overflow-y: auto;
+      background: #040407;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      line-height: 1.6;
+      color: #a9b2c1;
+      margin-bottom: 14px;
+    }
+
+    .ping-log-box .log-ok { color: #34d399; }
+    .ping-log-box .log-warn { color: #fbbf24; }
+    .ping-log-box .log-err { color: #ff4455; }
+
+    /* ================= TRANSIÇÃO & VIEWPORT FULLSCREEN ================= */
+    #warp-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: radial-gradient(circle at center, rgba(225, 29, 46, 0.18), #000 70%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #warp-overlay.active {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .warp-line {
+      width: 240px;
+      height: 2px;
+      background: var(--crimson-bright);
+      box-shadow: 0 0 32px var(--crimson-bright);
+      animation: warpExpand 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .warp-text {
+      margin-top: 16px;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 5px;
+      font-size: 0.88rem;
+      color: var(--silver);
+    }
+
+    #game-viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 99999;
+      background: #000;
+      display: none;
+    }
+
+    #game-viewport.active { display: block; }
+
+    #game-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #000;
+    }
+
+    #stealth-exit-zone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 46px;
+      height: 46px;
+      z-index: 100000;
+      opacity: 0;
+    }
+
+    @media (max-width: 880px) {
+      .stage-3d { grid-template-columns: 1fr; gap: 16px; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .art-frame { max-height: 30vh; }
+      .ping-stats-grid { grid-template-columns: 1fr; }
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.32; } }
+    @keyframes laserScan { 0%, 100% { top: 6%; opacity: 0.2; } 50% { top: 92%; opacity: 0.85; } }
+    @keyframes chevronPulse { 0%, 100% { opacity: 0.3; transform: translateX(0); } 50% { opacity: 1; transform: translateX(3px); } }
+    @keyframes btnGlowSweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+    @keyframes crimsonPulse { 0%, 100% { text-shadow: 0 0 22px var(--crimson-glow); } 50% { text-shadow: 0 0 38px rgba(255, 36, 59, 0.95); } }
+    @keyframes ambientGlitch {
+      0%, 92%, 100% { transform: translate(0); text-shadow: none; }
+      93% { transform: translate(-2px, 1px); text-shadow: 2px 0 #ff243b, -2px 0 #38bdf8; }
+      95% { transform: translate(2px, -1px); text-shadow: -2px 0 #ff243b, 2px 0 #ffffff; }
+      97% { transform: translate(0); }
+    }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-22px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes cardEnter { from { opacity: 0; transform: translateZ(-80px) rotateY(-10deg); } to { opacity: 1; transform: translateZ(38px) rotateY(0); } }
+    @keyframes panelEnter { from { opacity: 0; transform: translateX(36px) translateZ(65px); } to { opacity: 1; transform: translateX(0) translateZ(65px); } }
+    @keyframes modalPop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+    @keyframes warpExpand { from { width: 0; } to { width: 100vw; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE CARREGAMENTO -->
+  <div id="boot-screen">
+    <div class="boot-ring">
+      <div class="boot-ring-inner">
+        <img src="logo.jpg" alt="" class="boot-logo-preview" onerror="this.style.display='none';" />
+        <div class="boot-percent" id="boot-pct">0%</div>
+      </div>
+    </div>
+    <div class="boot-title">MEMETIC <span>// DEAD SECTOR</span></div>
+    <div class="boot-log" id="boot-log">INICIALIZANDO NÚCLEO NEURAL...</div>
+    <div class="boot-bar-wrap">
+      <div class="boot-bar-fill" id="boot-fill"></div>
+    </div>
+  </div>
+
+  <!-- CENA 3D -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+
+  <!-- LAUNCHER 3D -->
+  <main id="launcher-shell">
+    <header class="hud-top">
+      <div class="hud-left-cluster">
+        <div class="hud-badge">
+          <span class="pulse-dot"></span>
+          <span>CONEXÃO TÁTICA // ATIVA</span>
+        </div>
+        <div class="telemetry-pill" data-modal="modal-status">
+          <span class="ping-dot" id="hud-ping-dot"></span>
+          <span id="hud-ping-mini">PING: -- ms</span>
+          <span style="opacity:0.4">|</span>
+          <span id="hud-fps-mini">60 FPS</span>
+        </div>
+      </div>
+      <div class="hud-actions">
+        <button class="mini-btn" id="btn-audio">SOM: ON</button>
+        <button class="mini-btn" id="btn-fullscreen-ui">TELA CHEIA</button>
+      </div>
+    </header>
+
+    <section class="stage-3d" id="stage-3d">
+      <div class="art-frame" id="art-frame">
+        <div class="corner tl"></div>
+        <div class="corner bl"></div>
+        <div class="art-laser"></div>
+        <div class="art-glare" id="art-glare"></div>
+        <img
+          src="logo.jpg"
+          alt=""
+          class="art-img"
+          id="cover-img"
+          onerror="this.style.display='none'; document.getElementById('art-svg-wrap').style.display='flex';"
+        />
+        <div class="art-svg-wrap" id="art-svg-wrap">
+          <svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="gBg" cx="50%" cy="44%" r="60%">
+                <stop offset="0%" stop-color="#2c070e" />
+                <stop offset="65%" stop-color="#09090d" />
+                <stop offset="100%" stop-color="#030305" />
+              </radialGradient>
+              <linearGradient id="gSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="50%" stop-color="#b8c0cc" />
+                <stop offset="100%" stop-color="#5a616d" />
+              </linearGradient>
+              <linearGradient id="gRed" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#a30d1c" />
+                <stop offset="50%" stop-color="#ff1e38" />
+                <stop offset="100%" stop-color="#9e0b1a" />
+              </linearGradient>
+            </defs>
+            <rect width="800" height="450" fill="url(#gBg)" />
+            <circle cx="400" cy="190" r="145" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2" stroke-dasharray="14 8" />
+            <circle cx="400" cy="190" r="126" fill="none" stroke="#e11d2e" stroke-opacity="0.55" stroke-width="3" stroke-dasharray="80 20 12 20" />
+            <path d="M185 95 L196 168 L268 179 L196 190 L185 263 L174 190 L102 179 L174 168 Z" fill="url(#gSilver)" opacity="0.92" />
+            <text x="400" y="295" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="64" letter-spacing="8" fill="url(#gSilver)">MEMETIC:</text>
+            <text x="405" y="344" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="40" font-style="italic" letter-spacing="7" fill="url(#gRed)">DEAD SECTOR</text>
+          </svg>
+        </div>
+        <canvas id="wave-canvas"></canvas>
+      </div>
+
+      <div class="menu-panel">
+        <div class="sector-tag">CLIENT LAUNCHER // SECTOR-09</div>
+        <h1 class="main-heading">
+          <span class="glitch-text">MEMETIC:</span>
+          <span class="red">DEAD SECTOR</span>
+        </h1>
+        <div class="jp-sub">── メメティック：デッドセクター ──</div>
+
+        <button class="btn-play" id="btn-play">
+          <span>JOGAR</span>
+          <span class="chevrons"><i>▶</i><i>▶</i><i>▶</i></span>
+        </button>
+
+        <div class="menu-grid">
+          <button class="nav-card" data-modal="modal-status">
+            <span>01 // TELEMETRIA</span>
+            PING &amp; LOGS
+          </button>
+          <button class="nav-card" data-modal="modal-config">
+            <span>02 // ENGINE</span>
+            CONFIGURAÇÕES
+          </button>
+          <button class="nav-card" data-modal="modal-webapk">
+            <span>03 // MOBILE</span>
+            WEBAPK / APP
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="hud-bottom">
+      <span>PROTOCOLO NEURAL: SINCRONIZADO</span>
+      <span>EXIBIÇÃO: TELA CHEIA NATIVA</span>
+    </footer>
+  </main>
+
+  <!-- MODAL PING & LOGS -->
+  <div class="modal-backdrop" id="modal-status">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>TELEMETRIA // PING &amp; LOGS</h3>
+        <button class="mini-btn close-modal">FECHAR</button>
+      </div>
+      <div class="modal-body">
+        <div class="ping-stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">SERVIDOR</div>
+            <div class="stat-val" id="stat-server">ONLINE</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">PING ATUAL</div>
+            <div class="stat-val" id="stat-ping">-- ms</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">ESTABILIDADE</div>
+            <div class="stat-val" id="stat-loss">100%</div>
+          </div>
+        </div>
+
+        <canvas id="ping-canvas" width="560" height="76"></canvas>
+
+        <div class="ping-log-box" id="ping-log-box"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <span style="font-size:0.78rem; color:var(--muted);">NÓ ATIVO: GATEWAY-09 // BR</span>
+          <button class="mini-btn" id="btn-ping-now">TESTAR PING AGORA</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIGURAÇÕES -->
+  <div class="modal-backdrop" id="modal-config">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>CONFIGURAÇÕES DA ENGINE</h3>
+        <button class="mini-btn close-modal">FECHAR</button>
+      </div>
+      <div class="modal-body">
+        <div class="opt-row">
+          <span>EFEITOS 3D E PARTÍCULAS</span>
+          <button class="mini-btn" id="toggle-3d">ATIVADO</button>
+        </div>
+        <div class="opt-row">
+          <span>ÁUDIO DA INTERFACE</span>
+          <button class="mini-btn" id="toggle-sfx">ATIVADO</button>
+        </div>
+        <div class="opt-row">
+          <span>IMAGEM DE CAPA</span>
+          <div style="display:flex; gap:6px;">
+            <button class="mini-btn" id="btn-pick-cover">ESCOLHER</button>
+            <button class="mini-btn" id="btn-reset-cover">PADRÃO</button>
+          </div>
+        </div>
+        <input type="file" id="cover-file-input" accept="image/*" style="display:none;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL WEBAPK -->
+  <div class="modal-backdrop" id="modal-webapk">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>WEBAPK // APLICATIVO</h3>
+        <button class="mini-btn close-modal">FECHAR</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom:14px;">
+          Instale o launcher na tela inicial para abrir diretamente em tela cheia como aplicativo nativo.
+        </p>
+        <button class="btn-play" id="btn-install-pwa" style="width:100%; font-size:0.92rem; padding:14px 20px;">
+          <span>INSTALAR APLICATIVO</span>
+          <span>⬇</span>
+        </button>
+        <p id="pwa-hint" style="margin-top:12px; font-size:0.84rem; color:#8f97a6;">
+          Se o botão não abrir automaticamente, toque no menu do navegador (⋮ ou Compartilhar) e escolha <strong>"Adicionar à tela inicial"</strong>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSIÇÃO -->
+  <div id="warp-overlay">
+    <div class="warp-line"></div>
+    <div class="warp-text">ESTABELECENDO LINK...</div>
+  </div>
+
+  <!-- VIEWPORT DO JOGO EM TELA CHEIA -->
+  <div id="game-viewport">
+    <iframe
+      id="game-frame"
+      title=""
+      allow="fullscreen *; autoplay *; gamepad *; clipboard-read; clipboard-write; microphone; camera"
+      allowfullscreen
+    ></iframe>
+    <div id="stealth-exit-zone"></div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (() => {
+      const _dest = atob('aHR0cHM6Ly9tZW1ldGljLWRlYWQtc2VjdG9yLmFpLnN0dWRpby8=');
+
+      // ================= ÍCONE WEBAPK COM logo.jpg + MANIFESTO =================
+      let manifestLinkEl = null;
+
+      function buildFallbackPng(size) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#040406';
+        ctx.fillRect(0, 0, size, size);
+        ctx.strokeStyle = '#e11d2e';
+        ctx.lineWidth = size * 0.03;
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size * 0.38, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#eef1f6';
+        ctx.font = `900 ${Math.floor(size * 0.42)}px Orbitron, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('M', size / 2, size * 0.52);
+        return c.toDataURL('image/png');
+      }
+
+      function buildLogoPng(img, size) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, size, size);
+        const scale = Math.min(size / img.width, size / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+        return c.toDataURL('image/png');
+      }
+
+      function applyManifest(icon192, icon512) {
+        try {
+          const manifestObj = {
+            name: 'MEMETIC: Dead Sector',
+            short_name: 'Dead Sector',
+            start_url: window.location.href.split('#')[0],
+            display: 'fullscreen',
+            orientation: 'landscape',
+            background_color: '#040406',
+            theme_color: '#040406',
+            icons: [
+              { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+              { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const url = URL.createObjectURL(blob);
+          if (!manifestLinkEl) {
+            manifestLinkEl = document.createElement('link');
+            manifestLinkEl.rel = 'manifest';
+            document.head.appendChild(manifestLinkEl);
+          }
+          manifestLinkEl.href = url;
+        } catch (_) {}
+      }
+
+      applyManifest(buildFallbackPng(192), buildFallbackPng(512));
+      const iconLoader = new Image();
+      iconLoader.crossOrigin = 'anonymous';
+      iconLoader.onload = () => {
+        try {
+          const p192 = buildLogoPng(iconLoader, 192);
+          const p512 = buildLogoPng(iconLoader, 512);
+          applyManifest(p192, p512);
+          const appleIcon = document.createElement('link');
+          appleIcon.rel = 'apple-touch-icon';
+          appleIcon.href = p192;
+          document.head.appendChild(appleIcon);
+        } catch (_) {}
+      };
+      iconLoader.src = 'logo.jpg';
+
+      // ================= CAPA (PADRÃO: logo.jpg) =================
+      const coverImg = document.getElementById('cover-img');
+      const artSvgWrap = document.getElementById('art-svg-wrap');
+      const STORAGE_KEY = 'memetic_custom_cover_v1';
+
+      function setCover(src) {
+        artSvgWrap.style.display = 'none';
+        coverImg.style.display = 'block';
+        coverImg.src = src;
+      }
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) setCover(saved);
+      } catch (_) {}
+
+      const fileInput = document.getElementById('cover-file-input');
+      document.getElementById('btn-pick-cover').onclick = () => fileInput.click();
+      document.getElementById('btn-reset-cover').onclick = () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        setCover('logo.jpg');
+      };
+      fileInput.onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try { localStorage.setItem(STORAGE_KEY, reader.result); } catch (_) {}
+          setCover(reader.result);
+        };
+        reader.readAsDataURL(file);
+      };
+
+      // ================= ÁUDIO PROCEDURAL =================
+      let audioEnabled = true;
+      let effects3D = true;
+      let audioCtx = null;
+      let isWarping = false;
+
+      function playTone(freq, duration, type = 'triangle', gainVal = 0.08) {
+        if (!audioEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.56, audioCtx.currentTime + duration);
+          gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      // ================= TELA DE CARREGAMENTO =================
+      const bootScreen = document.getElementById('boot-screen');
+      const bootPct = document.getElementById('boot-pct');
+      const bootFill = document.getElementById('boot-fill');
+      const bootLog = document.getElementById('boot-log');
+      const launcherShell = document.getElementById('launcher-shell');
+
+      const logs = [
+        'INICIALIZANDO NÚCLEO NEURAL...',
+        'CARREGANDO SHADERS 3D...',
+        'SINCRONIZANDO ANÉIS HUD...',
+        'TESTANDO LATÊNCIA GATEWAY-09...',
+        'SISTEMA PRONTO.'
+      ];
+
+      let progress = 0;
+      const bootTimer = setInterval(() => {
+        progress += Math.floor(Math.random() * 10) + 5;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(bootTimer);
+          setTimeout(() => {
+            bootScreen.classList.add('hidden');
+            launcherShell.classList.add('ready');
+          }, 320);
+        }
+        bootPct.textContent = progress + '%';
+        bootFill.style.width = progress + '%';
+        const logIdx = Math.min(logs.length - 1, Math.floor((progress / 100) * logs.length));
+        bootLog.textContent = logs[logIdx];
+      }, 60);
+
+      // ================= CENA 3D AVANÇADA (THREE.JS) =================
+      const canvas = document.getElementById('bg-canvas');
+      let mouseX = 0, mouseY = 0;
+      let threeCamera = null;
+
+      if (typeof THREE !== 'undefined') {
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x040406, 0.04);
+
+        threeCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 120);
+        threeCamera.position.set(0, 0.8, 12.5);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Giroscópio HUD 3D
+        const hudGroup = new THREE.Group();
+        scene.add(hudGroup);
+
+        const ring1 = new THREE.Mesh(
+          new THREE.TorusGeometry(4.9, 0.035, 16, 120),
+          new THREE.MeshBasicMaterial({ color: 0xe11d2e, transparent: true, opacity: 0.6 })
+        );
+        hudGroup.add(ring1);
+
+        const ring2 = new THREE.Mesh(
+          new THREE.TorusGeometry(5.8, 0.016, 16, 90),
+          new THREE.MeshBasicMaterial({ color: 0xd0d6e0, transparent: true, opacity: 0.25, wireframe: true })
+        );
+        hudGroup.add(ring2);
+
+        const ring3 = new THREE.Mesh(
+          new THREE.RingGeometry(3.8, 3.9, 64),
+          new THREE.MeshBasicMaterial({ color: 0xe11d2e, side: THREE.DoubleSide, transparent: true, opacity: 0.3 })
+        );
+        hudGroup.add(ring3);
+
+        const ring4 = new THREE.Mesh(
+          new THREE.TorusGeometry(6.7, 0.018, 12, 80, Math.PI * 1.3),
+          new THREE.MeshBasicMaterial({ color: 0xff243b, transparent: true, opacity: 0.4 })
+        );
+        ring4.rotation.x = Math.PI / 3;
+        hudGroup.add(ring4);
+
+        // Fragmentos geométricos 3D flutuantes
+        const shards = [];
+        const shardGeo = new THREE.OctahedronGeometry(0.28, 0);
+        for (let i = 0; i < 18; i++) {
+          const mat = new THREE.MeshBasicMaterial({
+            color: i % 3 === 0 ? 0xffffff : 0xff243b,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.42
+          });
+          const m = new THREE.Mesh(shardGeo, mat);
+          m.position.set((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 11, (Math.random() - 0.5) * 10 - 2);
+          m.userData = {
+            rx: (Math.random() - 0.5) * 0.02,
+            ry: (Math.random() - 0.5) * 0.02,
+            speed: Math.random() * 0.002 + 0.001,
+            baseY: m.position.y
+          };
+          scene.add(m);
+          shards.push(m);
+        }
+
+        // Grade e onda de radar no chão
+        const grid = new THREE.GridHelper(70, 54, 0xe11d2e, 0x1a1c24);
+        grid.position.y = -4.3;
+        scene.add(grid);
+
+        const radarWave = new THREE.Mesh(
+          new THREE.RingGeometry(0.8, 1.0, 64),
+          new THREE.MeshBasicMaterial({ color: 0xff243b, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+        );
+        radarWave.rotation.x = -Math.PI / 2;
+        radarWave.position.y = -4.25;
+        scene.add(radarWave);
+
+        // Partículas
+        const partCount = 700;
+        const pos = new Float32Array(partCount * 3);
+        for (let i = 0; i < partCount; i++) {
+          pos[i * 3] = (Math.random() - 0.5) * 36;
+          pos[i * 3 + 1] = (Math.random() - 0.5) * 22;
+          pos[i * 3 + 2] = (Math.random() - 0.5) * 28;
+        }
+        const partGeo = new THREE.BufferGeometry();
+        partGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const particles = new THREE.Points(
+          partGeo,
+          new THREE.PointsMaterial({ color: 0xff293d, size: 0.085, transparent: true, opacity: 0.8 })
+        );
+        scene.add(particles);
+
+        window.addEventListener('resize', () => {
+          threeCamera.aspect = window.innerWidth / window.innerHeight;
+          threeCamera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        let radarScale = 1;
+        function animate3D() {
+          requestAnimationFrame(animate3D);
+          if (!effects3D) return;
+
+          const t = Date.now();
+          ring1.rotation.z += 0.0035;
+          ring1.rotation.x = Math.sin(t * 0.00055) * 0.22;
+          ring2.rotation.z -= 0.0022;
+          ring2.rotation.y += 0.003;
+          ring3.rotation.z += 0.0018;
+          ring4.rotation.z -= 0.004;
+          ring4.rotation.y = Math.cos(t * 0.0004) * 0.4;
+
+          shards.forEach((s, idx) => {
+            s.rotation.x += s.userData.rx;
+            s.rotation.y += s.userData.ry;
+            s.position.y = s.userData.baseY + Math.sin(t * s.userData.speed + idx) * 0.65;
+          });
+
+          radarScale += 0.14;
+          if (radarScale > 26) radarScale = 1;
+          radarWave.scale.set(radarScale, radarScale, 1);
+          radarWave.material.opacity = Math.max(0, 0.5 * (1 - radarScale / 26));
+
+          particles.rotation.y += 0.001;
+          grid.position.z = (t * 0.0035) % 1.3;
+
+          if (isWarping) {
+            threeCamera.position.z += (0.5 - threeCamera.position.z) * 0.09;
+          } else {
+            threeCamera.position.x += (mouseX * 1.6 - threeCamera.position.x) * 0.05;
+            threeCamera.position.y += (-mouseY * 1.0 + 0.8 - threeCamera.position.y) * 0.05;
+          }
+          threeCamera.lookAt(0, 0, 0);
+          renderer.render(scene, threeCamera);
+        }
+        animate3D();
+      }
+
+      // ================= PARALLAX 3D, GLARE E WAVEFORM =================
+      const stage3D = document.getElementById('stage-3d');
+      const artFrame = document.getElementById('art-frame');
+      const artGlare = document.getElementById('art-glare');
+
+      window.addEventListener('pointermove', (e) => {
+        mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+        if (effects3D) {
+          stage3D.style.transform = `rotateY(${mouseX * 5.5}deg) rotateX(${-mouseY * 4.5}deg)`;
+        }
+      });
+
+      artFrame.addEventListener('pointermove', (e) => {
+        const r = artFrame.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width) * 100;
+        const y = ((e.clientY - r.top) / r.height) * 100;
+        artGlare.style.background = `radial-gradient(circle at ${x}% ${y}%, rgba(255,255,255,0.18), transparent 55%)`;
+      });
+
+      // Visualizador neural no rodapé do card
+      const waveCanvas = document.getElementById('wave-canvas');
+      const wCtx = waveCanvas.getContext('2d');
+      function drawWave() {
+        waveCanvas.width = waveCanvas.offsetWidth || 400;
+        waveCanvas.height = 26;
+        wCtx.clearRect(0, 0, waveCanvas.width, 26);
+        const bars = 46;
+        const gap = waveCanvas.width / bars;
+        const t = Date.now() * 0.005;
+        for (let i = 0; i < bars; i++) {
+          const h = (Math.sin(t + i * 0.45) * 0.5 + 0.5) * 16 + 3;
+          wCtx.fillStyle = i % 4 === 0 ? '#ffffff' : 'rgba(255, 36, 59, 0.85)';
+          wCtx.fillRect(i * gap, 26 - h, Math.max(2, gap - 3), h);
+        }
+        requestAnimationFrame(drawWave);
+      }
+      drawWave();
+
+      // ================= MEDIDOR DE FPS REAL =================
+      const hudFpsMini = document.getElementById('hud-fps-mini');
+      let frames = 0;
+      let lastFpsTime = performance.now();
+      function trackFps(now) {
+        frames++;
+        if (now - lastFpsTime >= 1000) {
+          hudFpsMini.textContent = `${frames} FPS`;
+          frames = 0;
+          lastFpsTime = now;
+        }
+        requestAnimationFrame(trackFps);
+      }
+      requestAnimationFrame(trackFps);
+
+      // ================= TELEMETRIA DE PING & LOGS EM TEMPO REAL =================
+      const pingHistory = [];
+      let totalPings = 0;
+      let failedPings = 0;
+
+      const hudPingMini = document.getElementById('hud-ping-mini');
+      const hudPingDot = document.getElementById('hud-ping-dot');
+      const statServer = document.getElementById('stat-server');
+      const statPing = document.getElementById('stat-ping');
+      const statLoss = document.getElementById('stat-loss');
+      const pingLogBox = document.getElementById('ping-log-box');
+      const pingCanvas = document.getElementById('ping-canvas');
+      const pCtx = pingCanvas.getContext('2d');
+
+      function appendPingLog(msg, cls = 'log-ok') {
+        const now = new Date();
+        const ts = now.toTimeString().split(' ')[0];
+        const line = document.createElement('div');
+        line.className = cls;
+        line.textContent = `[${ts}] ${msg}`;
+        pingLogBox.appendChild(line);
+        if (pingLogBox.children.length > 45) {
+          pingLogBox.removeChild(pingLogBox.firstChild);
+        }
+        pingLogBox.scrollTop = pingLogBox.scrollHeight;
+      }
+
+      function renderPingGraph() {
+        const w = pingCanvas.width;
+        const h = pingCanvas.height;
+        pCtx.clearRect(0, 0, w, h);
+
+        // Linhas guia horizontais
+        pCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+        pCtx.lineWidth = 1;
+        for (let y = 18; y < h; y += 20) {
+          pCtx.beginPath();
+          pCtx.moveTo(0, y);
+          pCtx.lineTo(w, y);
+          pCtx.stroke();
+        }
+
+        if (pingHistory.length < 2) return;
+
+        const maxMs = Math.max(120, ...pingHistory);
+        const stepX = w / 23;
+
+        // Área preenchida
+        pCtx.beginPath();
+        pingHistory.forEach((val, idx) => {
+          const x = idx * stepX;
+          const y = h - Math.min(h - 8, (val / maxMs) * (h - 14)) - 4;
+          if (idx === 0) pCtx.moveTo(x, y);
+          else pCtx.lineTo(x, y);
+        });
+        pCtx.strokeStyle = '#ff243b';
+        pCtx.lineWidth = 2;
+        pCtx.stroke();
+
+        // Pontos
+        pingHistory.forEach((val, idx) => {
+          const x = idx * stepX;
+          const y = h - Math.min(h - 8, (val / maxMs) * (h - 14)) - 4;
+          pCtx.fillStyle = val < 90 ? '#34d399' : val < 200 ? '#fbbf24' : '#ff243b';
+          pCtx.beginPath();
+          pCtx.arc(x, y, 2.6, 0, Math.PI * 2);
+          pCtx.fill();
+        });
+      }
+
+      async function measurePing() {
+        totalPings++;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const start = performance.now();
+
+        try {
+          await fetch(_dest, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
+          clearTimeout(timer);
+          const ms = Math.max(8, Math.round(performance.now() - start));
+          pingHistory.push(ms);
+          if (pingHistory.length > 24) pingHistory.shift();
+
+          const color = ms < 100 ? 'var(--ok)' : ms < 220 ? 'var(--warn)' : 'var(--crimson-bright)';
+          hudPingMini.textContent = `PING: ${ms} ms`;
+          hudPingDot.style.background = color;
+          hudPingDot.style.boxShadow = `0 0 8px ${color}`;
+
+          statServer.textContent = 'ONLINE';
+          statServer.style.color = 'var(--ok)';
+          statPing.textContent = `${ms} ms`;
+          statPing.style.color = color;
+
+          const stability = (((totalPings - failedPings) / totalPings) * 100).toFixed(1);
+          statLoss.textContent = `${stability}%`;
+
+          const statusTag = ms < 100 ? 'ESTÁVEL' : 'LATÊNCIA ALTA';
+          appendPingLog(`PING GATEWAY-09 -> ${ms}ms [TTL=64] [${statusTag}]`, ms < 100 ? 'log-ok' : 'log-warn');
+          renderPingGraph();
+        } catch (_) {
+          clearTimeout(timer);
+          failedPings++;
+          hudPingMini.textContent = 'PING: TIMEOUT';
+          hudPingDot.style.background = 'var(--crimson-bright)';
+          statServer.textContent = 'INSTÁVEL';
+          statServer.style.color = 'var(--crimson-bright)';
+          statPing.textContent = 'TIMEOUT';
+          statPing.style.color = 'var(--crimson-bright)';
+          const stability = (((totalPings - failedPings) / totalPings) * 100).toFixed(1);
+          statLoss.textContent = `${stability}%`;
+          appendPingLog('PING GATEWAY-09 -> SEM RESPOSTA [RETRY]', 'log-err');
+        }
+      }
+
+      appendPingLog('TELEMETRIA INICIADA // NÓ GATEWAY-09', 'log-ok');
+      measurePing();
+      setInterval(measurePing, 2600);
+
+      document.getElementById('btn-ping-now').onclick = () => {
+        playTone(620, 0.08, 'sine', 0.06);
+        measurePing();
+      };
+
+      // ================= SONS E EVENTOS DE UI =================
+      document.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('mouseenter', () => playTone(780, 0.045, 'sine', 0.038));
+        btn.addEventListener('click', () => playTone(320, 0.085, 'triangle', 0.065));
+      });
+
+      const btnAudio = document.getElementById('btn-audio');
+      const toggleSfx = document.getElementById('toggle-sfx');
+      function syncAudioLabel() {
+        btnAudio.textContent = audioEnabled ? 'SOM: ON' : 'SOM: OFF';
+        toggleSfx.textContent = audioEnabled ? 'ATIVADO' : 'DESATIVADO';
+      }
+      btnAudio.onclick = toggleSfx.onclick = () => {
+        audioEnabled = !audioEnabled;
+        syncAudioLabel();
+      };
+
+      const toggle3D = document.getElementById('toggle-3d');
+      toggle3D.onclick = () => {
+        effects3D = !effects3D;
+        toggle3D.textContent = effects3D ? 'ATIVADO' : 'PAUSADO';
+        if (!effects3D) stage3D.style.transform = 'none';
+      };
+
+      function requestFull() {
+        const el = document.documentElement;
+        if (!document.fullscreenElement) {
+          (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el).catch?.(() => {});
+        }
+      }
+      document.getElementById('btn-fullscreen-ui').onclick = requestFull;
+
+      document.querySelectorAll('[data-modal]').forEach((el) => {
+        el.addEventListener('click', () => {
+          document.getElementById(el.dataset.modal).classList.add('open');
+          if (el.dataset.modal === 'modal-status') renderPingGraph();
+        });
+      });
+      document.querySelectorAll('.close-modal').forEach((el) => {
+        el.addEventListener('click', () => {
+          el.closest('.modal-backdrop').classList.remove('open');
+        });
+      });
+
+      // ================= INICIAR JOGO EM TELA CHEIA =================
+      const btnPlay = document.getElementById('btn-play');
+      const warpOverlay = document.getElementById('warp-overlay');
+      const gameViewport = document.getElementById('game-viewport');
+      const gameFrame = document.getElementById('game-frame');
+
+      btnPlay.addEventListener('click', () => {
+        isWarping = true;
+        playTone(540, 0.3, 'sawtooth', 0.09);
+        requestFull();
+        warpOverlay.classList.add('active');
+        document.title = '\u200B';
+
+        setTimeout(() => {
+          gameFrame.src = _dest;
+          gameViewport.classList.add('active');
+          warpOverlay.classList.remove('active');
+          isWarping = false;
+        }, 950);
+      });
+
+      // Segurar canto superior esquerdo por 2.5s para retornar ao launcher
+      let holdTimer = null;
+      const exitZone = document.getElementById('stealth-exit-zone');
+      exitZone.addEventListener('pointerdown', () => {
+        holdTimer = setTimeout(() => {
+          gameViewport.classList.remove('active');
+          gameFrame.src = 'about:blank';
+          document.title = 'MEMETIC // DEAD SECTOR';
+          if (threeCamera) threeCamera.position.z = 12.5;
+        }, 2500);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
+        exitZone.addEventListener(ev, () => clearTimeout(holdTimer));
+      });
+
+      // ================= INSTALAÇÃO WEBAPK =================
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('btn-install-pwa');
+      const pwaHint = document.getElementById('pwa-hint');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        pwaHint.textContent = 'Pronto! Clique no botão acima para instalar.';
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+        } else {
+          pwaHint.textContent = 'Abra o menu do navegador (⋮ ou Compartilhar) e toque em "Adicionar à tela inicial".';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
