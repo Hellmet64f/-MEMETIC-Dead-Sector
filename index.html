@@ -211,7 +211,6 @@
 
     #launcher-shell.ready { opacity: 1; }
 
-    /* Animações de entrada em cascata */
     #launcher-shell.ready .hud-top { animation: slideDown 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
     #launcher-shell.ready .art-frame { animation: cardEnter 0.85s 0.12s cubic-bezier(0.16, 1, 0.3, 1) both; }
     #launcher-shell.ready .menu-panel { animation: panelEnter 0.85s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -323,7 +322,6 @@
       margin: 0 auto;
     }
 
-    /* CARD DA ARTE COM REFLEXO 3D, SCANNER E ONDAS */
     .art-frame {
       position: relative;
       transform: translateZ(38px);
@@ -341,7 +339,6 @@
       box-shadow: 0 35px 80px rgba(0, 0, 0, 0.95), 0 0 55px rgba(255, 36, 59, 0.38);
     }
 
-    /* Scanner laser vertical */
     .art-laser {
       position: absolute;
       left: 0;
@@ -355,7 +352,6 @@
       animation: laserScan 4.5s ease-in-out infinite;
     }
 
-    /* Reflexo especular que segue o mouse */
     .art-glare {
       position: absolute;
       inset: 0;
@@ -368,7 +364,6 @@
 
     .art-frame:hover .art-glare { opacity: 1; }
 
-    /* Cantoneiras HUD */
     .corner {
       position: absolute;
       width: 18px;
@@ -392,9 +387,7 @@
       transition: transform 0.5s ease;
     }
 
-    .art-frame:hover .art-img {
-      transform: scale(1.025);
-    }
+    .art-frame:hover .art-img { transform: scale(1.025); }
 
     .art-svg-wrap {
       width: 100%;
@@ -481,7 +474,6 @@
       margin-bottom: 6px;
     }
 
-    /* BOTÃO JOGAR TURBINADO */
     .btn-play {
       position: relative;
       border: 1px solid rgba(255, 110, 125, 0.45);
@@ -622,7 +614,7 @@
     }
 
     .modal-box {
-      width: min(620px, 100%);
+      width: min(630px, 100%);
       background: #090a0f;
       border: 1px solid rgba(225, 29, 46, 0.5);
       padding: 24px;
@@ -717,6 +709,78 @@
     .ping-log-box .log-warn { color: #fbbf24; }
     .ping-log-box .log-err { color: #ff4455; }
 
+    /* CARDS DE PLATAFORMA WEBAPK (PC + MOBILE BETA) */
+    .platform-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .platform-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 14px;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .platform-card.detected {
+      border-color: var(--crimson-bright);
+      background: rgba(225, 29, 46, 0.09);
+    }
+
+    .platform-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .platform-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      color: #fff;
+    }
+
+    .tag-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      letter-spacing: 1px;
+    }
+
+    .tag-stable {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--ok);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
+    .tag-beta {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--warn);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+    }
+
+    .platform-desc {
+      font-size: 0.86rem;
+      color: #a9b2c1;
+      line-height: 1.45;
+    }
+
+    .detected-bar {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--silver);
+      margin-bottom: 12px;
+      padding: 7px 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--crimson-bright);
+    }
+
     /* ================= TRANSIÇÃO & VIEWPORT FULLSCREEN ================= */
     #warp-overlay {
       position: fixed;
@@ -785,6 +849,7 @@
       .menu-grid { grid-template-columns: 1fr; }
       .art-frame { max-height: 30vh; }
       .ping-stats-grid { grid-template-columns: 1fr; }
+      .platform-grid { grid-template-columns: 1fr; }
     }
 
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -918,8 +983,8 @@
             CONFIGURAÇÕES
           </button>
           <button class="nav-card" data-modal="modal-webapk">
-            <span>03 // MOBILE</span>
-            WEBAPK / APP
+            <span>03 // PC • MOBILE (BETA)</span>
+            INSTALAR WEBAPK
           </button>
         </div>
       </div>
@@ -994,24 +1059,43 @@
     </div>
   </div>
 
-  <!-- MODAL WEBAPK -->
+  <!-- MODAL WEBAPK (PC + MOBILE BETA) -->
   <div class="modal-backdrop" id="modal-webapk">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>WEBAPK // APLICATIVO</h3>
+        <h3>WEBAPK // PC &amp; MOBILE (BETA)</h3>
         <button class="mini-btn close-modal">FECHAR</button>
       </div>
       <div class="modal-body">
-        <p style="margin-bottom:14px;">
-          Instale o launcher na tela inicial para abrir diretamente em tela cheia como aplicativo nativo.
-        </p>
+        <div class="detected-bar" id="detected-platform-bar">PLATAFORMA DETECTADA: ANALISANDO...</div>
+
+        <div class="platform-grid">
+          <div class="platform-card" id="card-pc">
+            <div class="platform-head">
+              <span class="platform-title">PC / DESKTOP</span>
+              <span class="tag-badge tag-stable">ESTÁVEL</span>
+            </div>
+            <p class="platform-desc">
+              Windows, macOS e Linux via Chrome ou Edge. Cria atalho na área de trabalho e abre em janela dedicada.
+            </p>
+          </div>
+
+          <div class="platform-card" id="card-mobile">
+            <div class="platform-head">
+              <span class="platform-title">MOBILE</span>
+              <span class="tag-badge tag-beta">BETA</span>
+            </div>
+            <p class="platform-desc">
+              Android e iOS em modo WebAPK tela cheia experimental. Ideal para jogar no toque em paisagem.
+            </p>
+          </div>
+        </div>
+
         <button class="btn-play" id="btn-install-pwa" style="width:100%; font-size:0.92rem; padding:14px 20px;">
-          <span>INSTALAR APLICATIVO</span>
+          <span>INSTALAR CLIENTE (PC / MOBILE)</span>
           <span>⬇</span>
         </button>
-        <p id="pwa-hint" style="margin-top:12px; font-size:0.84rem; color:#8f97a6;">
-          Se o botão não abrir automaticamente, toque no menu do navegador (⋮ ou Compartilhar) e escolha <strong>"Adicionar à tela inicial"</strong>.
-        </p>
+        <p id="pwa-hint" style="margin-top:12px; font-size:0.84rem; color:#8f97a6;"></p>
       </div>
     </div>
   </div>
@@ -1223,7 +1307,6 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-        // Giroscópio HUD 3D
         const hudGroup = new THREE.Group();
         scene.add(hudGroup);
 
@@ -1252,7 +1335,6 @@
         ring4.rotation.x = Math.PI / 3;
         hudGroup.add(ring4);
 
-        // Fragmentos geométricos 3D flutuantes
         const shards = [];
         const shardGeo = new THREE.OctahedronGeometry(0.28, 0);
         for (let i = 0; i < 18; i++) {
@@ -1274,7 +1356,6 @@
           shards.push(m);
         }
 
-        // Grade e onda de radar no chão
         const grid = new THREE.GridHelper(70, 54, 0xe11d2e, 0x1a1c24);
         grid.position.y = -4.3;
         scene.add(grid);
@@ -1287,7 +1368,6 @@
         radarWave.position.y = -4.25;
         scene.add(radarWave);
 
-        // Partículas
         const partCount = 700;
         const pos = new Float32Array(partCount * 3);
         for (let i = 0; i < partCount; i++) {
@@ -1369,7 +1449,6 @@
         artGlare.style.background = `radial-gradient(circle at ${x}% ${y}%, rgba(255,255,255,0.18), transparent 55%)`;
       });
 
-      // Visualizador neural no rodapé do card
       const waveCanvas = document.getElementById('wave-canvas');
       const wCtx = waveCanvas.getContext('2d');
       function drawWave() {
@@ -1435,7 +1514,6 @@
         const h = pingCanvas.height;
         pCtx.clearRect(0, 0, w, h);
 
-        // Linhas guia horizontais
         pCtx.strokeStyle = 'rgba(255,255,255,0.06)';
         pCtx.lineWidth = 1;
         for (let y = 18; y < h; y += 20) {
@@ -1450,7 +1528,6 @@
         const maxMs = Math.max(120, ...pingHistory);
         const stepX = w / 23;
 
-        // Área preenchida
         pCtx.beginPath();
         pingHistory.forEach((val, idx) => {
           const x = idx * stepX;
@@ -1462,7 +1539,6 @@
         pCtx.lineWidth = 2;
         pCtx.stroke();
 
-        // Pontos
         pingHistory.forEach((val, idx) => {
           const x = idx * stepX;
           const y = h - Math.min(h - 8, (val / maxMs) * (h - 14)) - 4;
@@ -1591,7 +1667,6 @@
         }, 950);
       });
 
-      // Segurar canto superior esquerdo por 2.5s para retornar ao launcher
       let holdTimer = null;
       const exitZone = document.getElementById('stealth-exit-zone');
       exitZone.addEventListener('pointerdown', () => {
@@ -1606,15 +1681,29 @@
         exitZone.addEventListener(ev, () => clearTimeout(holdTimer));
       });
 
-      // ================= INSTALAÇÃO WEBAPK =================
-      let deferredPrompt = null;
+      // ================= INSTALAÇÃO WEBAPK (PC + MOBILE BETA) =================
+      const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+      const detectedBar = document.getElementById('detected-platform-bar');
+      const cardPc = document.getElementById('card-pc');
+      const cardMobile = document.getElementById('card-mobile');
       const installBtn = document.getElementById('btn-install-pwa');
       const pwaHint = document.getElementById('pwa-hint');
 
+      if (isMobileDevice) {
+        detectedBar.textContent = 'PLATAFORMA DETECTADA: MOBILE [BETA]';
+        cardMobile.classList.add('detected');
+        pwaHint.innerHTML = 'No celular (<strong>Mobile Beta</strong>): toque no botão acima ou abra o menu do navegador (⋮ ou Compartilhar) e selecione <strong>"Adicionar à tela inicial"</strong>.';
+      } else {
+        detectedBar.textContent = 'PLATAFORMA DETECTADA: PC / DESKTOP [ESTÁVEL]';
+        cardPc.classList.add('detected');
+        pwaHint.innerHTML = 'No <strong>PC (Chrome/Edge)</strong>: clique no botão acima ou no ícone de instalação na barra do navegador para criar o aplicativo no Desktop.';
+      }
+
+      let deferredPrompt = null;
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        pwaHint.textContent = 'Pronto! Clique no botão acima para instalar.';
+        pwaHint.textContent = 'Instalador nativo pronto! Clique no botão acima para instalar.';
       });
 
       installBtn.addEventListener('click', async () => {
@@ -1622,8 +1711,10 @@
           deferredPrompt.prompt();
           await deferredPrompt.userChoice;
           deferredPrompt = null;
+        } else if (isMobileDevice) {
+          pwaHint.innerHTML = 'No <strong>Mobile (Beta)</strong>: abra o menu do navegador (⋮ no Android / Compartilhar no iPhone) e escolha <strong>"Adicionar à tela inicial"</strong>.';
         } else {
-          pwaHint.textContent = 'Abra o menu do navegador (⋮ ou Compartilhar) e toque em "Adicionar à tela inicial".';
+          pwaHint.innerHTML = 'No <strong>PC</strong>: clique no menu do Chrome/Edge (⋮) → <strong>Salvar e compartilhar / Aplicativos</strong> → <strong>Instalar página como aplicativo</strong>.';
         }
       });
     })();
